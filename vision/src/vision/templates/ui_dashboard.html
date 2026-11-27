@@ -455,7 +455,9 @@
     // Projects → series-slot assignment (ranked by all-time hours, "Egyéb" last)
     // comes pre-computed from the backend so it's stable across daily/monthly/yearly.
     var projectLabels = data.project_labels || [];
+    var customColors = data.project_colors || [];
     var colors = projectLabels.map(function (_, i) {
+      if (customColors[i]) return customColors[i];
       return i < SERIES_COLORS.length ? SERIES_COLORS[i] : otherColor;
     });
 
@@ -467,8 +469,12 @@
           data: rows.series.map(function (row) { return row[i]; }),
           backgroundColor: colors[i],
           borderColor: surfaceColor,
-          borderWidth: 2,
-          borderRadius: i === projectLabels.length - 1 ? 4 : 0,
+          // Daily view has one bar per day since the first entry: bars are only
+          // a pixel or two wide, so a surface-colored border would hide the fill.
+          borderWidth: level === 'daily' ? 0 : 2,
+          borderRadius: level !== 'daily' && i === projectLabels.length - 1 ? 4 : 0,
+          barPercentage: 1,
+          categoryPercentage: level === 'daily' ? 1 : 0.8,
           maxBarThickness: 24
         };
       });

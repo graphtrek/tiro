@@ -30,6 +30,8 @@ TRANSLATIONS: dict[str, str] = {
     "Fájlnév": "Filename",
     "Fizetési határidő": "Payment due date",
     "Fizetési határidő (nap)": "Payment terms (days)",
+    "Diagram szín": "Chart color",
+    "Saját szín használata": "Use custom color",
     "Fizetési mód": "Payment method",
     "Fizetetlen": "Unpaid",
     "Fizetve": "Paid",

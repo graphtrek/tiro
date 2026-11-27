@@ -145,7 +145,7 @@
 {% set show_activity_type_col = not activity_type_id %}
 {% set show_project_col = not project_detail and not project_id %}
 {% set base_cols = 5 + (1 if show_person_col else 0) + (1 if show_activity_type_col else 0) + (1 if show_project_col else 0) %}
-{% set summary_label = t("Személy") if report_type == "person" else (t("Ügyfél") if report_type == "customer" else (t("Projekt") if report_type == "project" else t("Tevékenység típus"))) %}
+{% set summary_label = t("Személy") if report_type == "person" else (t("Ügyfél") if report_type == "customer" else (t("Ügyfél") if report_type == "project" else t("Tevékenység típus"))) %}
 
 <div class="card mb-4">
   <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
@@ -237,6 +237,8 @@
     var categoriesByTotal = Object.keys(totalsByCategory).sort(function (a, b) {
       return totalsByCategory[b] - totalsByCategory[a];
     });
+    var customColorByCategory = {};
+    entries.forEach(function (e) { if (e.color) customColorByCategory[e.category] = e.color; });
     var topCategories = categoriesByTotal.slice(0, 7);
     var hasOther = categoriesByTotal.length > 7;
     var categoryToSeries = {};
@@ -267,15 +269,20 @@
 
     function toDatasets(buckets) {
       var labels = topCategories.concat(hasOther ? [OTHER_LABEL] : []);
-      var colors = topCategories.map(function (_, i) { return SERIES_COLORS[i]; }).concat(hasOther ? [otherColor] : []);
+      var colors = topCategories.map(function (cat, i) { return customColorByCategory[cat] || SERIES_COLORS[i]; }).concat(hasOther ? [otherColor] : []);
+      // Many buckets → bars only a pixel or two wide; a surface-colored border
+      // would hide the fill entirely, so drop it and let bars fill their slot.
+      var dense = buckets.labels.length > 30;
       return labels.map(function (label, i) {
         return {
           label: label,
           data: buckets.series.map(function (row) { return row[i]; }),
           backgroundColor: colors[i],
           borderColor: surfaceColor,
-          borderWidth: 2,
-          borderRadius: i === labels.length - 1 ? 4 : 0,
+          borderWidth: dense ? 0 : 2,
+          borderRadius: !dense && i === labels.length - 1 ? 4 : 0,
+          barPercentage: 1,
+          categoryPercentage: dense ? 1 : 0.8,
           maxBarThickness: 24
         };
       });

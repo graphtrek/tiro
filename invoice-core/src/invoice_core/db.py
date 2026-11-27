@@ -142,6 +142,8 @@ class Customer(Base):
     email = Column(String, nullable=True)
     phone = Column(String, nullable=True)
     payment_terms = Column(Integer, nullable=True)
+    # User-chosen chart color (#rrggbb), used for this customer in all charts.
+    color = Column(String(7), nullable=True)
     iban = Column(String, nullable=True)
     bban = Column(String, nullable=True)
     # See Supplier.bank_accounts.
@@ -433,6 +435,10 @@ class Project(Base):
         return self.customer.name if self.customer else ""
 
     @property
+    def customer_color(self) -> str | None:
+        return self.customer.color if self.customer else None
+
+    @property
     def owner_name(self) -> str:
         return (self.owner.name or self.owner.email) if self.owner else ""
 
@@ -479,6 +485,10 @@ class TimesheetEntry(Base):
     @property
     def customer_name(self) -> str:
         return self.project.customer_name if self.project else ""
+
+    @property
+    def customer_color(self) -> str | None:
+        return self.project.customer_color if self.project else None
 
     @property
     def activity_type_name(self) -> str:

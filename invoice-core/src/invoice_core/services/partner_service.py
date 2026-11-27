@@ -102,6 +102,7 @@ class CustomerDetail:
     email: str | None
     phone: str | None
     payment_terms: int | None
+    color: str | None
     iban: str | None
     bban: str | None
     bank_accounts: str | None
@@ -369,6 +370,7 @@ def get_customer(db: Session, customer_id: int) -> CustomerDetail | None:
         email=cust.email,
         phone=cust.phone,
         payment_terms=cust.payment_terms,
+        color=cust.color,
         iban=cust.iban,
         bban=cust.bban,
         bank_accounts=cust.bank_accounts,

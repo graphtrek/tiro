@@ -50,6 +50,7 @@
           {% if customer.payment_terms %}
           <dt class="col-5">{{ t("Fizetési határidő") }}</dt><dd class="col-7">{{ customer.payment_terms }} {{ t("nap") }}</dd>
           {% endif %}
+          <dt class="col-5">{{ t("Diagram szín") }}</dt><dd class="col-7">{% if customer.color %}<span class="d-inline-block align-middle rounded" style="width:1.2em;height:1.2em;background:{{ customer.color }}"></span> {{ customer.color }}{% else %}—{% endif %}</dd>
           <dt class="col-5">IBAN</dt><dd class="col-7">{{ customer.iban or '—' }}</dd>
           <dt class="col-5">{{ t("Bankszámlaszám") }}</dt><dd class="col-7">{{ customer.bban or '—' }}</dd>
           <dt class="col-5">{{ t("Ismert bankszámlák") }}</dt><dd class="col-7">{{ customer.bank_accounts.replace(',', ', ') if customer.bank_accounts else '—' }}</dd>
@@ -97,6 +98,15 @@
             <div class="col-6 mb-3">
               <label class="form-label">{{ t("Fizetési határidő (nap)") }}</label>
               <input name="payment_terms" type="number" min="0" class="form-control" value="{{ customer.payment_terms or '' }}">
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-6 mb-3">
+              <label class="form-label">{{ t("Diagram szín") }}</label>
+              <div class="d-flex align-items-center gap-2">
+                <input type="checkbox" class="form-check-input mt-0" name="use_color" value="1" title="{{ t('Saját szín használata') }}" {% if customer.color %}checked{% endif %}>
+                <input name="color" type="color" class="form-control form-control-color" value="{{ customer.color or '#2a78d6' }}">
+              </div>
             </div>
           </div>
           <div class="row">

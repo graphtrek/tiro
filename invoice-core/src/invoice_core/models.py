@@ -69,6 +69,7 @@ class CustomerOut(BaseModel):
     email: str | None = None
     phone: str | None = None
     payment_terms: int | None = None
+    color: str | None = None
     iban: str | None = None
     bban: str | None = None
     bank_accounts: str | None = None
@@ -101,6 +102,7 @@ class CustomerIn(BaseModel):
     email: str | None = None
     phone: str | None = None
     payment_terms: int | None = None
+    color: str | None = Field(default=None, pattern=r"^#[0-9a-fA-F]{6}$")
     iban: str | None = None
     bban: str | None = None
 
@@ -318,6 +320,7 @@ class TimesheetEntryOut(BaseModel):
     project_id: int
     project_code: str
     customer_name: str
+    customer_color: str | None = None
     activity_type_id: int
     activity_type_name: str
     entry_date: date

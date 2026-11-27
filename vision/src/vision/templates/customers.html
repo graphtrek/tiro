@@ -111,6 +111,15 @@
           </div>
           <div class="row">
             <div class="col-6 mb-3">
+              <label class="form-label">{{ t("Diagram szín") }}</label>
+              <div class="d-flex align-items-center gap-2">
+                <input type="checkbox" class="form-check-input mt-0" name="use_color" value="1" title="{{ t('Saját szín használata') }}" >
+                <input name="color" type="color" class="form-control form-control-color" value="#2a78d6">
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-6 mb-3">
               <label class="form-label">IBAN</label>
               <input name="iban" class="form-control">
             </div>

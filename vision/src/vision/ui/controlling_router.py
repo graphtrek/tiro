@@ -50,7 +50,7 @@ _REPORT_TYPE_LABELS = {
     "activity_type": "Tevékenység típus riport",
 }
 _REPORT_TYPE_CATEGORY_FIELD = {
-    "project": "project_code",
+    "project": "customer_name",
     "person": "user_name",
     "customer": "customer_name",
     "activity_type": "activity_type_name",
@@ -670,6 +670,7 @@ def _reports_page(
                 "project_week": e["project_week"],
                 "hours": e["hours"],
                 "category": e[category_field] or "N/A",
+                "color": e.get("customer_color") if category_field == "customer_name" else None,
             }
             for e in entries_raw
         ],

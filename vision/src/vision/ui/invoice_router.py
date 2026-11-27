@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import time
 from datetime import date, timedelta
 from urllib.parse import quote
@@ -47,27 +48,34 @@ def _next_month(d: date) -> date:
 # Matches the validated 7-slot categorical palette (--series-1..7 in custom.css,
 # already used the same way by controlling_reports.html's weekly chart) — projects
 # beyond that fold into a single muted "Egyéb" series rather than a generated hue.
+_HEX_COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
 _MAX_PROJECT_SERIES = 7
 _OTHER_PROJECT_LABEL = "Egyéb"
 
 
 def _timesheet_series(entries: list[dict]) -> dict:
-    """Company-wide hours per timeline bucket, broken down by project — daily,
+    """Company-wide hours per timeline bucket, broken down by client (customer) — daily,
     monthly, and yearly, each running from the very first timesheet entry ever
     recorded (no rolling window) through today. Project→series-slot assignment
     is ranked by all-time total hours and shared across all three levels, so a
-    project keeps the same color everywhere."""
+    client keeps the same color everywhere."""
+    def _client(e: dict) -> str:
+        return e.get("customer_name") or "N/A"
+
     today = local_today()
     entry_dates = [date.fromisoformat(e["entry_date"]) for e in entries]
     first_date = min(entry_dates) if entry_dates else today
 
     project_totals: dict[str, float] = {}
     for e in entries:
-        project_totals[e["project_code"]] = project_totals.get(e["project_code"], 0.0) + e["hours"]
+        project_totals[_client(e)] = project_totals.get(_client(e), 0.0) + e["hours"]
     ranked_projects = sorted(project_totals, key=lambda p: project_totals[p], reverse=True)
     top_projects = ranked_projects[:_MAX_PROJECT_SERIES]
     has_other = len(ranked_projects) > _MAX_PROJECT_SERIES
     project_labels = top_projects + ([_OTHER_PROJECT_LABEL] if has_other else [])
+    # User-chosen customer colors (None → fall back to the palette slot).
+    custom_colors = {_client(e): e["customer_color"] for e in entries if e.get("customer_color")}
+    project_colors = [custom_colors.get(p) for p in top_projects] + ([None] if has_other else [])
 
     def _series_index(project_code: str) -> int:
         if project_code in top_projects:
@@ -96,7 +104,7 @@ def _timesheet_series(entries: list[dict]) -> dict:
 
     for e in entries:
         entry_date = e["entry_date"]
-        idx = _series_index(e["project_code"])
+        idx = _series_index(_client(e))
         if entry_date in daily_buckets:
             daily_buckets[entry_date][idx] += e["hours"]
         month_key = entry_date[:7]
@@ -115,6 +123,7 @@ def _timesheet_series(entries: list[dict]) -> dict:
 
     return {
         "project_labels": project_labels,
+        "project_colors": project_colors,
         "daily": _rows(daily_buckets),
         "monthly": _rows(monthly_buckets),
         "yearly": _rows(yearly_buckets),
@@ -352,6 +361,8 @@ def create_customer(
     payment_terms: str = Form(""),
     iban: str = Form(""),
     bban: str = Form(""),
+    use_color: str = Form(""),
+    color: str = Form(""),
 ):
     client = _client()
     result = client.create_customer(
@@ -363,6 +374,7 @@ def create_customer(
         payment_terms=int(payment_terms) if payment_terms else None,
         iban=iban or None,
         bban=bban or None,
+        color=color if use_color and _HEX_COLOR.match(color) else None,
     )
     rows = dict_to_ns(client.get_customers())
     return _resp(request, "customers.html", client, rows=rows, error=result.get("error"))
@@ -389,6 +401,8 @@ def update_customer(
     payment_terms: str = Form(""),
     iban: str = Form(""),
     bban: str = Form(""),
+    use_color: str = Form(""),
+    color: str = Form(""),
 ):
     client = _client()
     result = client.update_customer(
@@ -401,6 +415,7 @@ def update_customer(
         payment_terms=int(payment_terms) if payment_terms else None,
         iban=iban or None,
         bban=bban or None,
+        color=color if use_color and _HEX_COLOR.match(color) else None,
     )
     data = client.get_customer(customer_id)
     if not data:

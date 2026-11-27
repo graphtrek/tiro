@@ -53,6 +53,7 @@ class ProjectReport:
     weeks: list[ProjectWeekRow]
     entries: list[DetailRow]
     total_hours: float
+    customer_color: str | None = None
 
 
 def get_project_report(
@@ -105,6 +106,7 @@ def get_project_report(
             project_week=entry.project_week,
             project_code=entry.project_code,
             customer_name=entry.customer_name,
+            customer_color=entry.customer_color,
             user_name=entry.user_name,
             activity_type_name=entry.activity_type_name,
             participants=entry.participants or "",
@@ -118,6 +120,7 @@ def get_project_report(
         project_id=project_id,
         project_code=project.code if project else "",
         customer_name=project.customer_name if project else "",
+        customer_color=project.customer_color if project else None,
         activity_type_names=activity_type_names,
         weeks=weeks,
         entries=detail_rows,
@@ -146,6 +149,7 @@ class DetailRow:
     participants: str
     description: str
     hours: float
+    customer_color: str | None = None
 
 
 @dataclass
@@ -223,6 +227,7 @@ def get_group_report(
             project_week=entry.project_week,
             project_code=entry.project_code,
             customer_name=entry.customer_name,
+            customer_color=entry.customer_color,
             user_name=entry.user_name,
             activity_type_name=entry.activity_type_name,
             participants=entry.participants or "",
